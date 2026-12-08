@@ -10,7 +10,7 @@
 #include "imgui_impl_opengl3.h"
 #include "imgui_impl_android.h"
 #include "menu.cpp"
-#include "dobby.h"
+#include "And64InlineHook.hpp"
 
 #define LOG_TAG "GM_MODS"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
@@ -32,7 +32,7 @@ EGLBoolean hook_eglSwapBuffers(EGLDisplay dpy, EGLSurface surf) {
         ImGui_ImplOpenGL3_Init("#version 300 es"); ImGui_ImplAndroid_Init(surf);
         init = true;
     }
-    glViewport(0, 0, 1080, 2400); // GANTI RESOLUSI HP
+    glViewport(0, 0, 1080, 2400); 
     glMatrixMode(GL_PROJECTION); glLoadIdentity(); glOrthof(0, 1080, 2400, 0, -1, 1); glMatrixMode(GL_MODELVIEW); glLoadIdentity();
     
     ImGui_ImplOpenGL3_NewFrame(); ImGui_ImplAndroid_NewFrame(); ImGui::NewFrame();
@@ -59,7 +59,7 @@ void apply_bypass() {
     void* libc = dlopen("libc.so", RTLD_LAZY);
     if (libc) {
         void* target = dlsym(libc, "dl_iterate_phdr");
-        if (target) DobbyHook(target, (void*)hook_dl_iterate_phdr, (void**)&orig_dl_iterate_phdr);
+        if (target) A64HookFunction(target, (void*)hook_dl_iterate_phdr, (void**)&orig_dl_iterate_phdr);
     }
 }
 
@@ -69,6 +69,6 @@ __attribute__((constructor)) void init_mods() {
     void* h = dlopen("libEGL.so", RTLD_LAZY);
     if (h) {
         orig_eglSwapBuffers = (eglSwapBuffers_t)dlsym(h, "eglSwapBuffers");
-        DobbyHook((void*)orig_eglSwapBuffers, (void*)hook_eglSwapBuffers, (void**)&orig_eglSwapBuffers);
+        A64HookFunction((void*)orig_eglSwapBuffers, (void*)hook_eglSwapBuffers, (void**)&orig_eglSwapBuffers);
     }
 }
