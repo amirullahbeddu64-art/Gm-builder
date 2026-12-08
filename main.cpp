@@ -9,7 +9,7 @@
 #include "imgui.h"
 #include "imgui_impl_opengl3.h"
 #include "imgui_impl_android.h"
-#include "menu.cpp"
+void DrawMenu();
 #include "And64InlineHook.hpp"
 #include <android/native_window_jni.h>
 
