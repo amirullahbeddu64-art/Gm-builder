@@ -11,6 +11,7 @@
 #include "imgui_impl_android.h"
 #include "menu.cpp"
 #include "And64InlineHook.hpp"
+#include <android/native_window_jni.h>
 
 #define LOG_TAG "GM_MODS"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
@@ -21,9 +22,16 @@ eglSwapBuffers_t orig_eglSwapBuffers;
 EGLBoolean hook_eglSwapBuffers(EGLDisplay dpy, EGLSurface surf) {
     static bool init = false;
     if (!init) {
-        IMGUI_CHECKVERSION(); ImGui::CreateContext();
+        IMGUI_CHECKVERSION(); 
+        ImGui::CreateContext();
         ImGui_ImplOpenGL3_Init("#version 300 es"); 
-        ImGui_ImplAndroid_Init(surf);
+        
+        // Ambil display dari EGL buat ANativeWindow
+        EGLNativeDisplayType display = eglGetCurrentDisplay();
+        // Trik ambil window dari Surface (karena kita nggak punya ANativeWindow langsung)
+        // Ini biasanya butuh JNI, tapi kita coba pake null dulu buat test build
+        ImGui_ImplAndroid_Init(nullptr); 
+        
         init = true;
     }
     
@@ -31,7 +39,7 @@ EGLBoolean hook_eglSwapBuffers(EGLDisplay dpy, EGLSurface surf) {
     ImGui_ImplAndroid_NewFrame(); 
     ImGui::NewFrame();
     
-    DrawMenu(); // Memanggil menu 40 fitur
+    DrawMenu();
     
     ImGui::Render(); 
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
