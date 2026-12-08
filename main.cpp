@@ -15,13 +15,6 @@
 #define LOG_TAG "GM_MODS"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
 
-void DrawLine(float x1, float y1, float x2, float y2) {
-    GLfloat v[] = { x1, y1, 0.0f, x2, y2, 0.0f };
-    glEnableClientState(GL_VERTEX_ARRAY); glVertexPointer(3, GL_FLOAT, 0, v);
-    glColor4f(1.0f, 1.0f, 1.0f, 1.0f); glLineWidth(2.0f); glDrawArrays(GL_LINES, 0, 2);
-    glDisableClientState(GL_VERTEX_ARRAY);
-}
-
 typedef EGLBoolean (*eglSwapBuffers_t)(EGLDisplay, EGLSurface);
 eglSwapBuffers_t orig_eglSwapBuffers;
 
@@ -29,18 +22,20 @@ EGLBoolean hook_eglSwapBuffers(EGLDisplay dpy, EGLSurface surf) {
     static bool init = false;
     if (!init) {
         IMGUI_CHECKVERSION(); ImGui::CreateContext();
-        ImGui_ImplOpenGL3_Init("#version 300 es"); ImGui_ImplAndroid_Init(surf);
+        ImGui_ImplOpenGL3_Init("#version 300 es"); 
+        ImGui_ImplAndroid_Init(surf);
         init = true;
     }
-    glViewport(0, 0, 1080, 2400); 
-    glMatrixMode(GL_PROJECTION); glLoadIdentity(); glOrthof(0, 1080, 2400, 0, -1, 1); glMatrixMode(GL_MODELVIEW); glLoadIdentity();
     
-    ImGui_ImplOpenGL3_NewFrame(); ImGui_ImplAndroid_NewFrame(); ImGui::NewFrame();
-    DrawMenu();
+    ImGui_ImplOpenGL3_NewFrame(); 
+    ImGui_ImplAndroid_NewFrame(); 
+    ImGui::NewFrame();
     
-    if (master_switch && esp_line) DrawLine(540, 2400, 540, 1200);
+    DrawMenu(); // Memanggil menu 40 fitur
     
-    ImGui::Render(); ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+    ImGui::Render(); 
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+    
     return orig_eglSwapBuffers(dpy, surf);
 }
 
