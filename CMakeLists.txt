@@ -3,6 +3,9 @@ project(gmmods)
 
 set(CMAKE_SHARED_LINKER_FLAGS "-Wl,-z,max-page-size=16384")
 
+# Kita cari file .S yang ada di folder And64InlineHook
+file(GLOB AND64_SRC "And64InlineHook/*.S")
+
 add_library(gmmods SHARED 
     main.cpp 
     menu.cpp 
@@ -13,7 +16,7 @@ add_library(gmmods SHARED
     imgui/backends/imgui_impl_opengl3.cpp 
     imgui/backends/imgui_impl_android.cpp
     And64InlineHook/And64InlineHook.cpp
-    And64InlineHook/A64Hook.S
+    ${AND64_SRC}
 )
 
 target_include_directories(gmmods PRIVATE imgui imgui/backends And64InlineHook)
