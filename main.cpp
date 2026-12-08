@@ -9,13 +9,37 @@
 #include "imgui.h"
 #include "imgui_impl_opengl3.h"
 #include "imgui_impl_android.h"
-void DrawMenu();
 #include "And64InlineHook.hpp"
 #include <android/native_window_jni.h>
+
+void DrawMenu(); 
 
 #define LOG_TAG "GM_MODS"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
 
+// --- BYPASS: SEMBUNYIIN LIBRARY DARI ANTI-CHEAT ---
+static int (*orig_dl_iterate_phdr)(int (*cb)(struct dl_phdr_info *, size_t, void *), void *data);
+static int hook_dl_iterate_phdr(int (*cb)(struct dl_phdr_info *, size_t, void *), void *data) {
+    struct Wrap { decltype(cb) real_cb; }; Wrap w{cb};
+    return orig_dl_iterate_phdr([](struct dl_phdr_info *info, size_t sz, void *d) -> int {
+        Wrap* w = (Wrap*)d;
+        // Sembunyiin nama file .so kita
+        if (info->dlpi_name && strstr(info->dlpi_name, "libhwext.so")) return 0; 
+        return w->real_cb(info, sz, d);
+    }, &w);
+}
+
+void apply_bypass() {
+    // Spoof nama proses
+    prctl(PR_SET_NAME, "zygote_sec", 0, 0, 0);
+    void* libc = dlopen("libc.so", RTLD_LAZY);
+    if (libc) {
+        void* target = dlsym(libc, "dl_iterate_phdr");
+        if (target) A64HookFunction(target, (void*)hook_dl_iterate_phdr, (void**)&orig_dl_iterate_phdr);
+    }
+}
+
+// --- HOOK RENDER (ImGui) ---
 typedef EGLBoolean (*eglSwapBuffers_t)(EGLDisplay, EGLSurface);
 eglSwapBuffers_t orig_eglSwapBuffers;
 
@@ -25,13 +49,7 @@ EGLBoolean hook_eglSwapBuffers(EGLDisplay dpy, EGLSurface surf) {
         IMGUI_CHECKVERSION(); 
         ImGui::CreateContext();
         ImGui_ImplOpenGL3_Init("#version 300 es"); 
-        
-        // Ambil display dari EGL buat ANativeWindow
-        EGLNativeDisplayType display = eglGetCurrentDisplay();
-        // Trik ambil window dari Surface (karena kita nggak punya ANativeWindow langsung)
-        // Ini biasanya butuh JNI, tapi kita coba pake null dulu buat test build
         ImGui_ImplAndroid_Init(nullptr); 
-        
         init = true;
     }
     
@@ -45,25 +63,6 @@ EGLBoolean hook_eglSwapBuffers(EGLDisplay dpy, EGLSurface surf) {
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
     
     return orig_eglSwapBuffers(dpy, surf);
-}
-
-static int (*orig_dl_iterate_phdr)(int (*cb)(struct dl_phdr_info *, size_t, void *), void *data);
-static int hook_dl_iterate_phdr(int (*cb)(struct dl_phdr_info *, size_t, void *), void *data) {
-    struct Wrap { decltype(cb) real_cb; }; Wrap w{cb};
-    return orig_dl_iterate_phdr([](struct dl_phdr_info *info, size_t sz, void *d) -> int {
-        Wrap* w = (Wrap*)d;
-        if (info->dlpi_name && strstr(info->dlpi_name, "libhwext.so")) return 0; 
-        return w->real_cb(info, sz, d);
-    }, &w);
-}
-
-void apply_bypass() {
-    prctl(PR_SET_NAME, "zygote_sec", 0, 0, 0);
-    void* libc = dlopen("libc.so", RTLD_LAZY);
-    if (libc) {
-        void* target = dlsym(libc, "dl_iterate_phdr");
-        if (target) A64HookFunction(target, (void*)hook_dl_iterate_phdr, (void**)&orig_dl_iterate_phdr);
-    }
 }
 
 __attribute__((constructor)) void init_mods() {
