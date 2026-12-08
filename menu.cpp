@@ -10,7 +10,6 @@ bool is_screen_being_recorded() {
     return false;
 }
 
-// Variabel Global Fitur
 bool master_switch = true;
 bool silent_aim = false, aimbot_lite = false, auto_headshot = false, aim_freeze = false;
 bool magic_bullet = false, fast_fire = false, no_recoil = false, no_spread = false, fast_reload = false, auto_fire = false;
@@ -29,7 +28,6 @@ bool remove_wall = false, safe_mode = false, god_mode = false;
 void DrawMenu() {
     if (is_screen_being_recorded()) return;
 
-    // Styling ImGui (Tema Dark + Cyan)
     ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.05f, 0.05f, 0.05f, 0.95f));
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.8f, 0.8f, 1.0f)); 
     ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
@@ -45,7 +43,6 @@ void DrawMenu() {
     if (ImGui::Button("WORLD", ImVec2(120, 35))) tab = 2;
     ImGui::Separator();
     
-    // TAB 1: COMBAT
     if (tab == 0) {
         ImGui::Columns(2, "CombatCols");
         ImGui::Checkbox("Memory Hack", &master_switch);
@@ -69,7 +66,6 @@ void DrawMenu() {
         ImGui::SliderFloat("Smooth", &smooth, 1.0f, 10.0f, "%.1f");
         ImGui::Columns(1);
     } 
-    // TAB 2: VISUALS
     else if (tab == 1) {
         ImGui::Columns(2, "VisCols");
         ImGui::Checkbox("ESP Box", &esp_box);
@@ -93,7 +89,6 @@ void DrawMenu() {
         ImGui::Combo("Color", &esp_color_idx, colors, IM_ARRAYSIZE(colors));
         ImGui::Columns(1);
     }
-    // TAB 3: WORLD / MISC
     else if (tab == 2) {
         ImGui::Columns(2, "WorldCols");
         ImGui::Checkbox("Speed Hack", &speed_hack);
@@ -116,7 +111,6 @@ void DrawMenu() {
 
     ImGui::Spacing(); ImGui::Separator(); ImGui::Spacing();
     
-    // Tombol Close
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.8f, 0.1f, 0.1f, 1.0f)); 
     if (ImGui::Button("CLOSE MENU", ImVec2(410, 40))) { /* Hide */ }
     ImGui::PopStyleColor();
