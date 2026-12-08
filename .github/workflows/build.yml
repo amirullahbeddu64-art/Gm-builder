@@ -25,6 +25,35 @@ jobs:
         git clone https://github.com/ocornut/imgui
         wget https://github.com/jmpews/Dobby/releases/download/v1.0.0/libdobby.so
 
+    name: Build GM Mods
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Setup Android NDK
+      uses: nttld/setup-ndk@v1
+      id: setup-ndk
+      with:
+        ndk-version: r25c
+        add-to-path: true
+
+    # --- INI BAGIAN PENTINGNYA ---
+    - name: Download ImGui & Dobby
+      run: |
+        git clone https://github.com/ocornut/imgui
+        wget https://github.com/jmpews/Dobby/releases/download/v1.0.0/libdobby.so
+    # -----------------------------
+
     - name: Configure CMake
       run: |
         cmake -B build -DCMAKE_TOOLCHAIN_FILE=${{ steps.setup-ndk.outputs.ndk-path }}/build/cmake/android.toolchain.cmake \
