@@ -3,7 +3,6 @@ project(gmmods)
 
 set(CMAKE_SHARED_LINKER_FLAGS "-Wl,-z,max-page-size=16384")
 
-# Kita cari file .S yang ada di folder And64InlineHook
 file(GLOB AND64_SRC "And64InlineHook/*.S")
 
 add_library(gmmods SHARED 
