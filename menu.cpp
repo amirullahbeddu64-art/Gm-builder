@@ -10,17 +10,19 @@ bool is_screen_being_recorded() {
     return false;
 }
 
+// --- 40 VARIABEL FITUR ---
 bool master_switch = true;
+// Combat (1-17)
 bool silent_aim = false, aimbot_lite = false, auto_headshot = false, aim_freeze = false;
 bool magic_bullet = false, fast_fire = false, no_recoil = false, no_spread = false, fast_reload = false, auto_fire = false;
 bool aim_drag = false, head_track = false, enemy_detect = false;
 float fov = 47.0f, chest_rate = 0.0f, smooth = 1.5f;
-
+// Visuals (18-33)
 bool esp_box = false, esp_line = false, esp_skel = false, esp_hp = false, esp_name = false, esp_dist = false;
 bool esp_radar = false, esp_teammate = false, esp_weapon = false, esp_grenade = false;
 bool wallhack = false, night_mode = false, day_mode = false, remove_grass = false, radar_alert = false;
 int esp_color_idx = 0; 
-
+// World & Misc (34-45)
 bool no_fog = false, high_fps = false, fast_switch = false, ignore_bot = false;
 bool speed_hack = false, jump_hack = false, fly_hack = false, no_clip = false, teleport = false;
 bool remove_wall = false, safe_mode = false, god_mode = false;
@@ -43,6 +45,7 @@ void DrawMenu() {
     if (ImGui::Button("WORLD", ImVec2(120, 35))) tab = 2;
     ImGui::Separator();
     
+    // TAB 1: COMBAT
     if (tab == 0) {
         ImGui::Columns(2, "CombatCols");
         ImGui::Checkbox("Memory Hack", &master_switch);
@@ -66,6 +69,7 @@ void DrawMenu() {
         ImGui::SliderFloat("Smooth", &smooth, 1.0f, 10.0f, "%.1f");
         ImGui::Columns(1);
     } 
+    // TAB 2: VISUALS
     else if (tab == 1) {
         ImGui::Columns(2, "VisCols");
         ImGui::Checkbox("ESP Box", &esp_box);
@@ -89,6 +93,7 @@ void DrawMenu() {
         ImGui::Combo("Color", &esp_color_idx, colors, IM_ARRAYSIZE(colors));
         ImGui::Columns(1);
     }
+    // TAB 3: WORLD / MISC
     else if (tab == 2) {
         ImGui::Columns(2, "WorldCols");
         ImGui::Checkbox("Speed Hack", &speed_hack);
@@ -111,6 +116,7 @@ void DrawMenu() {
 
     ImGui::Spacing(); ImGui::Separator(); ImGui::Spacing();
     
+    // Tombol Close
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.8f, 0.1f, 0.1f, 1.0f)); 
     if (ImGui::Button("CLOSE MENU", ImVec2(410, 40))) { /* Hide */ }
     ImGui::PopStyleColor();
