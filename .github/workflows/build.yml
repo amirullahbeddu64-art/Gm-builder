@@ -20,10 +20,10 @@ jobs:
         ndk-version: r25c
         add-to-path: true
 
-    - name: Download ImGui & Dobby
+    - name: Download ImGui & And64InlineHook
       run: |
         git clone https://github.com/ocornut/imgui
-        wget https://github.com/jmpews/Dobby/releases/download/v1.0.0/libdobby.so
+        git clone https://github.com/Rprop/And64InlineHook
 
     - name: Configure CMake
       run: |
